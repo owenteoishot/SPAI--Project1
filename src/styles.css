@@ -1,0 +1,327 @@
+/* Basic reset and base styles */
+:root{
+  /* Dark (default) theme tokens */
+  --bg: linear-gradient(180deg,#0f172a 0%, #071126 55%);
+  --card: linear-gradient(180deg,#111827, #0b1220);
+  --muted: #9ca3af;
+  --accent: #ff0000; /* SPAI red */
+  --text: #ffffff;   /* readable on dark background */
+  --glass: rgba(255,0,0,0.06);
+  --radius: 12px;
+  --shadow: 0 12px 30px rgba(0,0,0,0.45);
+  --gap: 18px;
+  --glow: 0 8px 40px rgba(255,0,0,0.14);
+}
+
+/* Light theme override — toggled by adding class "light-theme" to <html> */
+.light-theme {
+  --bg: linear-gradient(180deg,#f7fafc,#eef2f7);
+  --card: linear-gradient(180deg,#ffffff, #f8fafc);
+  --muted: #6b7280;
+  --accent: #ff0000;
+  --text: #000000;
+  --glass: rgba(0,0,0,0.04);
+  --shadow: 0 6px 18px rgba(15,23,42,0.06);
+  --glow: 0 8px 24px rgba(255,0,0,0.08);
+}
+
+*{box-sizing:border-box}
+html,body,#root{height:100%;margin:0}
+body{
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.35;
+}
+
+/* App layout */
+.app-root{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--gap);
+  padding:12px 18px;
+  background:var(--card);
+  box-shadow: var(--shadow);
+  border-bottom-left-radius:8px;
+  border-bottom-right-radius:8px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo h1{
+  font-size:18px;
+  margin:0;
+  letter-spacing:0.5px;
+  font-weight:900; /* bolded SPAI text */
+  color:var(--text);
+  text-transform:uppercase;
+}
+.logo svg{display:block;border-radius:8px}
+
+.status{
+  text-align:right;
+  font-size:13px;
+  color:var(--muted);
+}
+.status > div{margin:2px 0}
+
+/* Main grid: video and controls */
+.main-grid{
+  display:grid;
+  grid-template-columns: 1fr 320px;
+  gap:20px;
+  padding:20px;
+  width:100%;
+  max-width:1200px;
+  margin:18px auto;
+  align-items:start;
+}
+
+/* Video card - larger and more pronounced */
+.video-area{
+  position:relative;
+  background:linear-gradient(180deg,#05060a,#0f172a);
+  border-radius:calc(var(--radius) + 6px);
+  overflow:hidden;
+  min-height:520px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  padding:12px;
+  border: 2px solid rgba(255,0,0,0.06);
+}
+
+/* Webcam styling */
+.webcam-wrapper{
+  width:100%;
+  display:block;
+}
+.webcam-video{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:640px;
+  object-fit:cover;
+  background:#000;
+}
+
+/* Overlay sits absolutely on top of the video */
+.pose-overlay{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+/* Controls area / game UI */
+.controls-area{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow: var(--shadow);
+  min-height:520px;
+  width:360px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+
+/* Simple instruction card */
+.instructions{
+  font-size:14px;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+.timer{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:800;
+  color:var(--accent);
+  margin-bottom:12px;
+  font-size:18px;
+}
+
+/* Status banner */
+.banner{
+  background:var(--glass);
+  color:var(--accent);
+  padding:10px;
+  border-radius:8px;
+  font-size:13px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* Buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid rgba(15,23,42,0.06);
+  background:linear-gradient(180deg, #fff, #fbfcfd);
+  cursor:pointer;
+  font-weight:600;
+  color:var(--text);
+}
+.btn-primary{
+  background:var(--accent);
+  color:#fff;
+  border: none;
+  box-shadow: var(--glow);
+  transform: translateZ(0);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.btn-primary:hover{
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 18px 50px rgba(255,0,0,0.24);
+}
+
+/* Theme toggle pill (moves circle left/right based on aria-pressed)
+   - aria-pressed="true" => light mode (black circle on left)
+   - aria-pressed="false" => dark mode (white circle on right)
+*/
+.theme-toggle{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:84px;
+  height:36px;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+  color:var(--text);
+  cursor:pointer;
+  font-weight:700;
+  font-size:12px;
+  overflow:visible;
+}
+
+/* Ensure label text doesn't overlap moving circle */
+.theme-toggle{ padding-left:44px; padding-right:12px; }
+
+/* The moving circle */
+.theme-toggle::before{
+  content: "";
+  position: absolute;
+  top:4px;
+  left:4px;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:#000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transition: left 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+/* Dark mode (aria-pressed="false") => white circle at right */
+.theme-toggle[aria-pressed="false"]::before{
+  left: calc(100% - 32px);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+}
+
+/* Light mode (aria-pressed="true") => black circle at left */
+.theme-toggle[aria-pressed="true"]::before{
+  left: 4px;
+  background: #000;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+}
+
+/* Slight visual tweak for focus */
+.theme-toggle:focus{
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255,0,0,0.06);
+}
+
+/* Footer */
+.app-footer{
+  max-width:1200px;
+  margin:0 auto 28px;
+  padding:0 20px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* GamePanel specific */
+.game-panel{display:flex;flex-direction:column;gap:12px}
+.status-large{
+  background: linear-gradient(90deg, rgba(255,0,0,0.14), rgba(255,0,0,0.06));
+  padding:14px;
+  border-radius:10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  align-items:flex-start;
+}
+.status-brand{
+  font-weight:900;
+  font-size:14px;
+  color:var(--text);
+}
+.status-text{font-size:15px;color:var(--text)}
+
+/* Big timer */
+.big-timer{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px;
+  padding:18px;
+  margin-top:6px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.timer-number{
+  font-size:48px;
+  font-weight:900;
+  color:var(--accent);
+}
+.timer-label{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* Guess area */
+.guess-area{margin-top:8px}
+.guess-area .small{color:var(--muted)}
+
+/* Responsive */
+@media (max-width: 880px){
+  .main-grid{
+    grid-template-columns: 1fr;
+    padding:12px;
+    gap:12px;
+  }
+  .controls-area{
+    order:2;
+  }
+  .video-area{
+    order:1;
+    min-height:360px;
+  }
+}
+
+/* Utility */
+.center{display:flex;align-items:center;justify-content:center}
+.small{font-size:12px;color:var(--muted)}
