@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import logo from "../assets/SPAILOGO.png";
 
 /**
  * GamePanel
@@ -85,7 +86,7 @@ export default function GamePanel() {
   return (
     <div className="game-panel">
       <div className="status-large" role="status" aria-live="polite">
-        <div className="status-brand">SPAI</div>
+        <div className="status-brand"><img src={logo} alt="SPAI" className="status-brand-img" /></div>
         <div className="status-text">{status}</div>
       </div>
 

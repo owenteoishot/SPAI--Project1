@@ -4,6 +4,7 @@ import PoseOverlay from "./components/PoseOverlay";
 import GamePanel from "./components/GamePanel";
 import usePoseDetector from "./hooks/usePoseDetector";
 import useWebSocket from "./hooks/useWebSocket";
+import logo from "./assets/SPAILOGO.png";
 
 /**
  * App - top level component for SPAI Charades frontend.
@@ -48,11 +49,7 @@ export default function App() {
     <div className="app-root">
       <header className="app-header">
         <div className="logo">
-          {/* SPAI logo: red mark with black SPAI text */}
-          <svg width="48" height="48" viewBox="0 0 100 100" aria-hidden>
-            <rect width="100" height="100" rx="12" fill="var(--accent)" />
-            <text x="50" y="58" textAnchor="middle" fontSize="40" fill="var(--text)" fontFamily="sans-serif" fontWeight="900">SPAI</text>
-          </svg>
+          <img src={logo} alt="SPAI logo" className="logo-img" />
           <h1>SPAI Charades</h1>
         </div>
 

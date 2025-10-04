@@ -71,6 +71,17 @@ body{
 }
 .logo svg{display:block;border-radius:8px}
 
+.logo-img, .status-brand-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  vertical-align: middle;
+  display: block;
+  border-radius: 8px;
+  filter: none;
+  background: transparent;
+}
+
 .status{
   text-align:right;
   font-size:13px;

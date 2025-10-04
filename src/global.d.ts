@@ -11,3 +11,10 @@ declare module "https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js";
 
 /* Fallback declaration if someone installs @mediapipe/pose via npm */
 declare module "@mediapipe/pose";
+
+/* Allow importing static image assets (PNG/JPG/SVG) without type errors */
+declare module '*.png';
+declare module '*.jpg';
+declare module '*.jpeg';
+declare module '*.svg';
+declare module '*.webp';
