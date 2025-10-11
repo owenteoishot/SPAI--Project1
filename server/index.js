@@ -1,14 +1,14 @@
 /**
- * Minimal server for SPAI Charades
+ * Minimal placeholder server for SPAI Charades (inference disabled)
  *
  * Responsibilities:
  * - Serve static files from the client build (optional)
- * - Run a WebSocket server on port 3000 to receive pose frames
- * - Provide simple session management and echo/status messages for the frontend
+ * - Run a WebSocket server on port 3000 to establish sessions and accept pose frames
+ * - Provide a health endpoint
  *
- * Run in development with: node server/index.js
- *
- * Note: keep this file intentionally simple so backend team can extend it later.
+ * Important: this server intentionally does NOT perform inference, guessing, or auto-scoring.
+ * It only announces a session id on connect and records last-seen timestamps. This keeps
+ * the project runnable while removing any working "AI charades" functionality.
  */
 
 const express = require("express");
@@ -19,7 +19,7 @@ const { v4: uuidv4 } = require("uuid");
 const PORT = process.env.PORT || 3000;
 const app = express();
 
-// Optional: serve client build from ../dist if present
+// Optional: serve client build from ../public if present
 app.use(express.static("public"));
 app.use(express.json());
 
@@ -36,7 +36,7 @@ const wss = new WebSocket.Server({ server });
  */
 const sessions = new Map();
 
-wss.on("connection", (ws, req) => {
+wss.on("connection", (ws) => {
   const sessionId = uuidv4();
   ws._sessionId = sessionId;
   if (!sessions.has(sessionId)) {
@@ -46,14 +46,18 @@ wss.on("connection", (ws, req) => {
 
   console.log("WS connected", sessionId);
 
-  // Send initial status
-  ws.send(
-    JSON.stringify({
-      type: "session",
-      sessionId,
-      message: "connected",
-    })
-  );
+  // Send initial session event only
+  try {
+    ws.send(
+      JSON.stringify({
+        type: "session",
+        sessionId,
+        message: "connected",
+      })
+    );
+  } catch (err) {
+    // ignore send errors
+  }
 
   ws.on("message", (data) => {
     let msg = null;
@@ -64,41 +68,23 @@ wss.on("connection", (ws, req) => {
       return;
     }
 
-    if (msg.type === "pose_frame") {
-      // Simple handling: update lastSeen and occasionally send a guess/status
+    // Update lastSeen for the associated session if provided.
+    if (msg && msg.type === "pose_frame") {
       const s = sessions.get(msg.sessionId) || sessions.get(sessionId);
       if (s) s.lastSeen = Date.now();
-
-      // For demo: every N frames randomly reply with a fake guess
-      // (In production, forward frames to ML service or run classifier here)
-      if (Math.random() < 0.02) {
-        const guesses = ["cat", "jumping", "waving", "dancing", "tree"];
-        const guess = guesses[Math.floor(Math.random() * guesses.length)];
-        ws.send(
-          JSON.stringify({
-            type: "guess",
-            guess,
-            confidence: +(Math.random() * 0.6 + 0.4).toFixed(2),
-            message: "demo guess",
-          })
-        );
-      } else {
-        // occasionally send a lightweight status ack
-        if (Math.random() < 0.05) {
-          ws.send(
-            JSON.stringify({
-              type: "status",
-              status: "pose_received",
-            })
-          );
-        }
-      }
-    } else if (msg.type === "ping") {
-      ws.send(JSON.stringify({ type: "pong", timestamp: Date.now() }));
-    } else {
-      // Unknown message types: log for now
-      console.log("WS message:", msg.type || "(no type)");
+      // Intentionally do NOT emit guesses, predictions, or status messages.
+      // This server accepts pose frames for telemetry only.
+      return;
     }
+
+    if (msg && msg.type === "ping") {
+      try {
+        ws.send(JSON.stringify({ type: "pong", timestamp: Date.now() }));
+      } catch {}
+      return;
+    }
+
+    // Unknown or unsupported types are ignored (no inference performed).
   });
 
   ws.on("close", () => {
