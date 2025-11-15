@@ -4,6 +4,7 @@ import PoseOverlay from "./components/PoseOverlay";
 import GamePanel from "./components/GamePanel";
 import usePoseDetector from "./hooks/usePoseDetector";
 import useWebSocket from "./hooks/useWebSocket";
+//comment out below if want remove
  // @ts-ignore - static asset import (PNG) is declared in src/global.d.ts
 import logo from "./assets/SPAILOGO.png";
 import { useTheme } from "./contexts/ThemeContext";
